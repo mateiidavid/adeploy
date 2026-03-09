@@ -1,0 +1,31 @@
+# Direnv
+*.direnv
+.direnv/
+
+# Environment files (contain secrets)
+.envrc
+*.env
+!*.env.example
+
+# Terraform
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+*.tfstate
+*.tfstate.*
+*.tfvars*
+
+# Nix build results
+result
+result-*
+
+# Attic tokens
+*.token.txt
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
