@@ -9,6 +9,11 @@ terraform {
       source = "hetznercloud/hcloud"
       version = "~> 1.58"
     }
+
+    duckdns = {
+      source  = "registry.terraform.io/articulate/duckdns"
+      version = "~> 0.1"
+    }
   }
 }
 
@@ -137,6 +142,22 @@ variable "ssh_private_key_path" {
   description = "Path to SSH private key"
   sensitive = true
   type = string
+}
+
+# === DuckDNS ===
+provider "duckdns" {
+  token = var.duckdns_token
+}
+
+resource "duckdns_domain" "attic" {
+  domain = "rewot-attic" # -> rewot-attic.duckdns.org
+  ip = hcloud_server.attic_server.ipv4_address
+}
+
+variable "duckdns_token" {
+  description = "Token for duckdns.org"
+  type = string
+  sensitive = true
 }
 
 # === Outputs ===

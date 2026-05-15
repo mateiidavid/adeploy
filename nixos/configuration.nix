@@ -21,6 +21,23 @@
     };
   };
 
+  services.fail2ban = {
+    enable = true;
+    maxretry = 3;
+    bantime = "1h";
+  };
+
+  # Ref:
+  # https://wiki.nixos.org/wiki/ACMEhttps://wiki.nixos.org/wiki/ACME
+  security.acme =
+    let
+      domainName = "rewot-tower.duckdns.org";
+    in
+    {
+      acceptTerms = true;
+      defaults.email = "admin@${domainName}";
+    };
+
   services.openssh = {
     enable = true;
     settings = {
@@ -60,13 +77,16 @@
       listen = "127.0.0.1:8080";
 
       # API endpoint advertised to clients
-      api-endpoint = "http://46.225.180.3/";
+      # api-endpoint = "http://46.225.180.3/";
+      api-endpoint = "https://rewot-attic.duckdns.org/";
 
       # Storage: Cloudflare R2
       storage = {
         type = "s3";
         region = "auto"; # Cloudflare R2 uses "auto" for region
         bucket = "attic-cache-0";
+        # https://c31020e8bb1863a2047bca6e4dca193c.r2.cloudflarestorage.com/attic-cache-0
+        endpoint = "https://c31020e8bb1863a2047bca6e4dca193c.r2.cloudflarestorage.com";
         # endpoint set via ATTIC_SERVER_STORAGE_ENDPOINT env var
         # credentials set via AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY env vars
       };
@@ -84,10 +104,11 @@
     # NOTE: adds headers like `X-Forwarder-For` and `X-Forwarded-Proto`
     recommendedProxySettings = true;
 
-    # TODO: change when we add HTTPS to have a real domain
-    virtualHosts."_" = {
+    virtualHosts."rewot-attic.duckdns.org" = {
       # Default catch-all virtual host
-      default = true;
+      # default = true;
+      enableACME = true;
+      forceSSL = true;
 
       locations."/" = {
         proxyPass = "http://127.0.0.1:8080";

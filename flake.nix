@@ -11,9 +11,10 @@
   };
 
   outputs =
-    { self
-    , nixpkgs
-    , flake-utils
+    {
+      self,
+      nixpkgs,
+      flake-utils,
     }:
     let
       # Define the target system for your server
@@ -21,10 +22,12 @@
       targetSystem = "x86_64-linux";
 
       # Helper to get packages for a system
-      pkgsFor = system: import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
     in
     {
       # ============================================================
@@ -44,18 +47,19 @@
         ];
       };
 
-    } //
-    # ============================================================
-    # Development shells (per-system)
-    # ============================================================
-    flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        pkgs = pkgsFor system;
-      in
-      {
-        devShells.default = pkgs.callPackage ./shell.nix { };
-        packages.deploy-server = pkgs.writeShellScriptBin "deploy-attic-server" ''
+    }
+    //
+      # ============================================================
+      # Development shells (per-system)
+      # ============================================================
+      flake-utils.lib.eachDefaultSystem (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          devShells.default = pkgs.callPackage ./shell.nix { };
+          packages.deploy-server = pkgs.writeShellScriptBin "deploy-attic-server" ''
             BUILD_ON_HOST=""
             function help() {
                 echo ""
@@ -83,13 +87,13 @@
                    ;;
                 esac
             done
-            SERVER_IP=$(${pkgs.terraform}/bin/terraform -chdir=terraform output server_primary_ip)
+            SERVER_IP=$(${pkgs.terraform}/bin/terraform -chdir=terraform output -raw server_primary_ip)
             ARGS=("--flake" ".#attic-server" "--target-host" "root@$SERVER_IP")
             if [ -n "$BUILD_ON_HOST" ]; then
                 ARGS+=("--build-host" "root@$SERVER_IP")
             fi
             exec nixos-rebuild switch ''${ARGS[@]}
-        '';
-      }
-    );
+          '';
+        }
+      );
 }

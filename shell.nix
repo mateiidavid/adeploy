@@ -1,15 +1,19 @@
-{ mkShell
-, attic-client
-, attic-server
-, python3
-, nixpkgs-fmt
-, terraform
-}: mkShell {
+{
+  mkShell,
+  attic-client,
+  attic-server,
+  python3,
+  nixpkgs-fmt,
+  terraform,
+  dnsutils,
+}:
+mkShell {
 
   buildInputs = [
     attic-client
     attic-server
     nixpkgs-fmt
+    dnsutils
     terraform
     (python3.withPackages (p: [
       # json
@@ -42,4 +46,3 @@
     '
   '';
 }
-
